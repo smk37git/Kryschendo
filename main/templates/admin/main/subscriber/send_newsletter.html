@@ -1,0 +1,50 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Send Newsletter{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_label|capfirst }}</a> &rsaquo;
+  <a href="{% url 'admin:main_subscriber_changelist' %}">Subscribers</a> &rsaquo;
+  Send Newsletter
+</div>
+{% endblock %}
+
+{% block content %}
+<h1>Send Newsletter</h1>
+
+<p>
+  <strong>{{ active_count }}</strong> active subscriber{{ active_count|pluralize }} &mdash;
+  <strong>{{ total_count }}</strong> total.
+</p>
+
+<form method="post">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    {% for field in form %}
+    <div class="form-row">
+      <div>
+        <label for="{{ field.id_for_label }}"
+               {% if field.field.required %}class="required"{% endif %}>
+          {{ field.label }}:
+        </label>
+        {{ field }}
+        {% if field.help_text %}
+          <p class="help">{{ field.help_text }}</p>
+        {% endif %}
+        {% for error in field.errors %}
+          <p class="errornote">{{ error }}</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </fieldset>
+
+  <div class="submit-row">
+    <input type="submit" value="Send Newsletter" class="default">
+    <a href="{% url 'admin:main_subscriber_changelist' %}" class="button cancel-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}

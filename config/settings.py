@@ -209,3 +209,6 @@ LOGGING = {
         },
     },
 }
+
+# settings.py
+SITE_URL = "https://kryschendo.com"

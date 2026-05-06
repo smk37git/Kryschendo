@@ -42,3 +42,24 @@ class SubscriberForm(forms.ModelForm):
                 "placeholder": "Your name (optional)",
             }),
         }
+
+
+class NewsletterForm(forms.Form):
+    """Compose form used in the admin to send a newsletter to all active subscribers."""
+
+    subject = forms.CharField(
+        max_length=200,
+        widget=forms.TextInput(attrs={"style": "width:100%", "placeholder": "Email subject line"}),
+    )
+    body = forms.CharField(
+        widget=forms.Textarea(attrs={"rows": 16, "style": "width:100%", "placeholder": "Email body (plain text)"}),
+        help_text="Plain-text body. An unsubscribe link will be appended automatically to each message.",
+    )
+    send_to = forms.ChoiceField(
+        choices=[
+            ("active", "All active subscribers"),
+            ("all", "All subscribers (including unsubscribed)"),
+        ],
+        initial="active",
+        help_text="Who should receive this newsletter.",
+    )
