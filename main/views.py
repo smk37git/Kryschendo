@@ -25,7 +25,7 @@ def contact(request):
             submission = form.save()
             send_form_email(
                 subject=f"New Contact: {submission.name}",
-                template_name="main/emails/contact_submission.txt",
+                template_name="main/emails/contact_submission.html",
                 context={"submission": submission},
                 reply_to=submission.email,
             )

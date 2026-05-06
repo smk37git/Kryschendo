@@ -25,10 +25,6 @@ class SubscriberAdmin(admin.ModelAdmin):
     readonly_fields = ["subscribed_at", "unsubscribe_token"]
     date_hierarchy = "subscribed_at"
 
-    # ------------------------------------------------------------------ #
-    # Extra URL: /admin/main/subscriber/send-newsletter/                  #
-    # ------------------------------------------------------------------ #
-
     def get_urls(self):
         custom = [
             path(
@@ -40,7 +36,6 @@ class SubscriberAdmin(admin.ModelAdmin):
         return custom + super().get_urls()
 
     def send_newsletter_view(self, request):
-        """Compose-and-send view for the admin."""
         if request.method == "POST":
             form = NewsletterForm(request.POST)
             if form.is_valid():
@@ -54,32 +49,31 @@ class SubscriberAdmin(admin.ModelAdmin):
                     else Subscriber.objects.all()
                 )
 
-                sent, failed = send_newsletter(subject, body, queryset)
+                sent, failed, errors = send_newsletter(subject, body, queryset)
 
-                level = messages.SUCCESS if not failed else messages.WARNING
-                self.message_user(
-                    request,
-                    f"Newsletter sent: {sent} delivered, {failed} failed.",
-                    level=level,
-                )
-                return redirect("..")  # back to subscriber changelist
+                if sent:
+                    self.message_user(
+                        request,
+                        f"Newsletter sent successfully to {sent} subscriber(s).",
+                        messages.SUCCESS,
+                    )
+                if errors:
+                    for error in errors:
+                        self.message_user(request, f"Failed: {error}", messages.ERROR)
+
+                return redirect("..")
         else:
             form = NewsletterForm()
 
-        # Reuse Django's built-in admin change-form template layout
         context = {
             **self.admin_site.each_context(request),
             "title": "Send Newsletter",
             "form": form,
-            "opts": self.model._meta,  # breadcrumb / app-label context
+            "opts": self.model._meta,
             "active_count": Subscriber.objects.filter(is_active=True).count(),
             "total_count": Subscriber.objects.count(),
         }
         return render(request, "admin/main/subscriber/send_newsletter.html", context)
-
-    # ------------------------------------------------------------------ #
-    # "Send Newsletter" button in the changelist header                   #
-    # ------------------------------------------------------------------ #
 
     def changelist_view(self, request, extra_context=None):
         extra_context = extra_context or {}

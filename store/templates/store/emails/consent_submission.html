@@ -1,0 +1,89 @@
+{% extends "emails/base_email.html" %}
+
+{% block subject %}Consent Form: {{ submission.get_form_type_display }} — {{ submission.client_name }}{% endblock %}
+
+{% block content %}
+  <h2 style="margin:0 0 24px;font-size:22px;font-weight:400;color:#1E3D3D;letter-spacing:1px;border-bottom:1px solid #e8e0d5;padding-bottom:16px;">
+    Consent Form Submitted
+  </h2>
+
+  <div style="background:#f9f7f4;border:1px solid #e8e0d5;border-radius:4px;padding:14px 18px;margin-bottom:24px;text-align:center;">
+    <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#C4A265;">Form Type</p>
+    <p style="margin:6px 0 0;font-size:16px;color:#1E3D3D;">{{ submission.get_form_type_display }}</p>
+  </div>
+
+  <table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Client Name</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.client_name }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Session Date</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.session_date|date:"F j, Y" }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Location</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.location_or_platform }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Signature</span>
+        <span style="font-size:15px;color:#2d3748;font-style:italic;">{{ submission.typed_signature }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Date Signed</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.date_signed|date:"F j, Y" }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Submitted At</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.created_at|date:"F j, Y \a\t g:i A" }}</span>
+      </td>
+    </tr>
+    {% if submission.ip_address %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">IP Address</span>
+        <span style="font-size:15px;color:#2d3748;">{{ submission.ip_address }}</span>
+      </td>
+    </tr>
+    {% endif %}
+  </table>
+
+  {% if submission.guardian_name %}
+  <div style="margin-top:28px;">
+    <p style="margin:0 0 12px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Guardian Information</p>
+    <table width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+          <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9a7a4a;font-weight:bold;">Guardian Name</span>
+          <span style="font-size:15px;color:#2d3748;">{{ submission.guardian_name }}</span>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+          <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9a7a4a;font-weight:bold;">Guardian Signature</span>
+          <span style="font-size:15px;color:#2d3748;font-style:italic;">{{ submission.guardian_signature }}</span>
+        </td>
+      </tr>
+      {% if submission.guardian_date_signed %}
+      <tr>
+        <td style="padding:10px 0;">
+          <span style="display:inline-block;width:160px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9a7a4a;font-weight:bold;">Date Signed</span>
+          <span style="font-size:15px;color:#2d3748;">{{ submission.guardian_date_signed|date:"F j, Y" }}</span>
+        </td>
+      </tr>
+      {% endif %}
+    </table>
+  </div>
+  {% endif %}
+{% endblock %}

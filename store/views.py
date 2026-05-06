@@ -59,7 +59,7 @@ def consent_form(request, form_type: str):
             submission.save()
             send_form_email(
                 subject=f"Consent Form: {submission.get_form_type_display()} — {submission.client_name}",
-                template_name="store/emails/consent_submission.txt",
+                template_name="store/emails/consent_submission.html",
                 context={"submission": submission},
             )
             messages.success(request, "Your consent form has been submitted successfully.")
@@ -81,7 +81,7 @@ def booking_request(request):
             booking = form.save()
             send_form_email(
                 subject=f"Booking Request: {booking.name} — {booking.service_type or 'General'}",
-                template_name="store/emails/booking_request.txt",
+                template_name="store/emails/booking_request.html",
                 context={"booking": booking},
                 reply_to=booking.email,
             )

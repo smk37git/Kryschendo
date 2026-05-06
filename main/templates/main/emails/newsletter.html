@@ -1,0 +1,24 @@
+{% extends "emails/base_email.html" %}
+
+{% block subject %}Newsletter — Kryschendo{% endblock %}
+
+{% block content %}
+  <div style="font-size:15px;line-height:1.8;color:#2d3748;white-space:pre-wrap;">{{ body }}</div>
+
+  <div style="margin-top:40px;padding-top:24px;border-top:1px solid #e8e0d5;text-align:center;">
+    <p style="margin:0;font-size:12px;color:#9a9a9a;">
+      You're receiving this because you subscribed at
+      <a href="{{ site_url }}" style="color:#C4A265;text-decoration:none;">kryschendo.com</a>.
+    </p>
+    <p style="margin:8px 0 0;">
+      <a href="{{ unsubscribe_url }}" style="font-size:11px;color:#b0a090;text-decoration:underline;">Unsubscribe</a>
+    </p>
+  </div>
+{% endblock %}
+
+{% block footer %}
+  <p style="margin:0 0 6px;font-size:12px;color:#E8D5B7;letter-spacing:1px;">Kryschendo &bull; Spiritual Services</p>
+  <p style="margin:0;font-size:11px;color:#7a9e9e;">
+    <a href="{{ site_url }}" style="color:#C4A265;text-decoration:none;">kryschendo.com</a>
+  </p>
+{% endblock %}
