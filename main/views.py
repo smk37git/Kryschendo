@@ -40,14 +40,9 @@ def subscribe(request):
     if request.method == "POST":
         form = SubscriberForm(request.POST)
         if form.is_valid():
-            email = form.cleaned_data["email"]
-            subscriber, created = Subscriber.objects.get_or_create(
-                email=email,
-                defaults={"name": form.cleaned_data.get("name", "")},
+            Subscriber.subscribe(
+                form.cleaned_data["email"], form.cleaned_data.get("name", "")
             )
-            if not created and not subscriber.is_active:
-                subscriber.is_active = True
-                subscriber.save()
             messages.success(request, "You've been subscribed to the mailing list!")
         else:
             messages.error(request, "Please provide a valid email address.")

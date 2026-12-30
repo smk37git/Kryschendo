@@ -1,0 +1,343 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}The Intuitive Workshop — Kryschendo{% endblock %}
+{% block meta_description %}The Intuitive Workshop with Krystene Du Maurier at Spark & Spell, Seattle: an eight-week series on mindfulness, mysticism and the healing arts, plus one-on-one private sessions. Register online.{% endblock %}
+{% block og_title %}The Intuitive Workshop with Krystene Du Maurier{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'store/css/workshops.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="pt-32 pb-16 md:pt-40 md:pb-20 bg-gradient-to-b from-teal to-teal-dark relative overflow-hidden">
+  <div class="hero-orb hero-orb-1" style="width:250px;height:250px;top:-5%;left:5%;"></div>
+  <div class="hero-orb hero-orb-2" style="width:300px;height:300px;bottom:-10%;right:0%;"></div>
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+    <p class="text-gold text-sm tracking-[0.3em] uppercase mb-4 fade-in-up">Spark &amp; Spell &middot; Seattle</p>
+    <h1 class="font-heading text-4xl md:text-5xl font-semibold text-white mb-3 fade-in-up" style="transition-delay: 0.1s;">The Intuitive Workshop</h1>
+    <p class="font-heading text-2xl md:text-3xl text-cream mb-6 fade-in-up" style="transition-delay: 0.15s;">Mindfulness, Mysticism &amp; the Healing Arts</p>
+    <div class="section-divider fade-in-up" style="transition-delay: 0.2s;"></div>
+    <p class="text-cream/80 text-lg max-w-2xl mx-auto mb-8 fade-in-up" style="transition-delay: 0.3s;">
+      Krystene Du Maurier brings 25 years of teaching the metaphysical arts to people of all ages.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center fade-in-up" style="transition-delay: 0.4s;">
+      <a href="#register" class="bg-gold hover:bg-gold-dark text-white px-8 py-4 rounded-lg font-semibold tracking-wider uppercase text-sm text-center transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">Register Now</a>
+      <a href="#offerings" class="border-2 border-cream/60 text-cream hover:bg-cream hover:text-teal px-8 py-4 rounded-lg font-semibold tracking-wider uppercase text-sm text-center transition-all duration-300">View Offerings</a>
+    </div>
+  </div>
+</section>
+
+<!-- Offerings -->
+<section id="offerings" class="py-16 md:py-24 bg-warm scroll-mt-20">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12 fade-in-up">
+      <p class="text-gold text-sm tracking-[0.3em] uppercase mb-3">2027 Offerings</p>
+      <h2 class="font-heading text-3xl md:text-4xl font-semibold text-teal">Choose Your Path</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="space-y-10">
+      {% for workshop in workshops %}
+      <article class="poster-frame accent-{{ workshop.accent }} fade-in-up overflow-hidden">
+        <div class="accent-bar"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,420px)_1fr] gap-8 lg:gap-12 p-6 md:p-10">
+          {% if workshop.poster %}
+          <figure class="mx-auto w-full max-w-md lg:max-w-none">
+            <a href="{% static workshop.poster %}" target="_blank" rel="noopener noreferrer" class="poster-zoom block" data-poster-zoom aria-label="Enlarge the {{ workshop.title }} poster">
+              <img src="{% static workshop.poster %}" alt="Poster for {{ workshop }}: {% if workshop.is_private %}intake session $75 for 45 minutes, private sessions $175 for 75 minutes{% else %}{{ workshop.start_date|date:'F j' }} to {{ workshop.end_date|date:'F j' }}, Tuesday evenings 7:30 to 9 PM, $650{% endif %}, at Spark & Spell, 608 W Crockett St, Seattle." class="poster-thumb w-full h-auto rounded" width="1400" height="1867" loading="lazy">
+            </a>
+            <figcaption class="mt-3 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+              Tap the poster to enlarge
+            </figcaption>
+          </figure>
+          {% endif %}
+
+          <div class="flex flex-col">
+            <p class="poster-eyebrow text-xs text-near-black/70 mb-2">{{ workshop.series_name }}</p>
+            <h3 class="font-heading text-3xl font-semibold accent-text mb-4">{{ workshop.title }}</h3>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm mb-5">
+              {% if workshop.is_private %}
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">Schedule</dt>
+                <dd class="text-near-black font-semibold">By appointment</dd>
+              </div>
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">Investment</dt>
+                <dd class="text-near-black font-semibold">Intake $75 (45 min)<br>Private $175 (75 min)</dd>
+              </div>
+              {% else %}
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">Dates</dt>
+                <dd class="text-near-black font-semibold">{{ workshop.start_date|date:"F j" }} – {{ workshop.end_date|date:"F j, Y" }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">When</dt>
+                <dd class="text-near-black font-semibold">{{ workshop.schedule }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">Investment</dt>
+                <dd class="text-near-black font-semibold">${{ workshop.price|floatformat:0 }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs tracking-widest uppercase text-gray-500">Registration</dt>
+                <dd class="text-near-black font-semibold">Registration closes {{ workshop.registration_closes|date:"F jS" }}. Space is limited to {{ workshop.capacity }} participants.</dd>
+              </div>
+              {% endif %}
+            </dl>
+
+            <p class="text-near-black/80 leading-relaxed mb-4">{{ workshop.summary }}</p>
+            {% if workshop.session_dates %}
+            <p class="text-sm text-gray-500 mb-5"><span class="font-semibold text-near-black/80">Session dates:</span> {{ workshop.session_dates }}</p>
+            {% endif %}
+
+            {% if not workshop.is_private %}
+            <ul class="flex flex-wrap gap-2 mb-6" aria-label="Topics covered">
+              <li class="topic-tag">Aura Reading</li>
+              <li class="topic-tag">Mediumship</li>
+              <li class="topic-tag">Healing</li>
+              <li class="topic-tag">Meditation</li>
+              <li class="topic-tag">Breathwork</li>
+            </ul>
+            {% else %}
+            <p class="text-near-black/80 leading-relaxed mb-6">Perfect for beginners, experienced intuitives, and graduates of The Intuitive Workshop who want to keep strengthening their sixth-sense muscle.</p>
+            {% endif %}
+
+            <div class="mt-auto flex flex-col sm:flex-row sm:items-center gap-4">
+              {% if workshop.is_open %}
+              <a href="?workshop={{ workshop.slug }}#register" class="bg-teal hover:bg-teal-dark text-white px-8 py-3 rounded-lg font-semibold tracking-wider uppercase text-sm text-center transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+                {% if workshop.is_private %}Request an Intake{% else %}Register for {{ workshop.title }}{% endif %}
+              </a>
+              {% elif workshop.is_full %}
+              <span class="inline-block bg-cream-light text-near-black border border-cream px-6 py-3 rounded-lg text-sm font-semibold tracking-wider uppercase text-center">Session Full</span>
+              {% else %}
+              <span class="inline-block bg-cream-light text-near-black border border-cream px-6 py-3 rounded-lg text-sm font-semibold tracking-wider uppercase text-center">Registration Closed</span>
+              {% endif %}
+              <p class="text-xs text-gray-500">Must be 18 years or older to participate.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Curriculum -->
+<section class="py-16 md:py-24 bg-cream-light">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 fade-in-up">
+      <p class="text-gold text-sm tracking-[0.3em] uppercase mb-3">The Eight-Week Series</p>
+      <h2 class="font-heading text-3xl md:text-4xl font-semibold text-teal">What We'll Cover</h2>
+      <div class="section-divider"></div>
+      <p class="text-near-black/80 leading-relaxed">We'll work through education, group discussion, and guided exercises in a supportive, community-based learning environment.</p>
+    </div>
+
+    <ol class="grid grid-cols-1 md:grid-cols-2 gap-4 fade-in-up">
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 1</p>
+        <p class="text-near-black/80 leading-relaxed">The practice of mindfulness and building a working relationship with the mental and emotional fields. Homework provided, with ongoing practice and discussion throughout the course.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 2</p>
+        <p class="text-near-black/80 leading-relaxed">Understanding the clairs: clairvoyance (clear seeing), clairaudience (clear hearing), clairsentience (clear feeling), and claircognizance (clear knowing), and how to work with them in daily interactions and life.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 3</p>
+        <p class="text-near-black/80 leading-relaxed">Aura reading evening. Discover the subtle energy body we all possess and learn how to begin seeing it with the naked eye. (This evening is SO much fun!)</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 4</p>
+        <p class="text-near-black/80 leading-relaxed">Meditation, movement, and breathwork evening, with an introduction to the healing arts. Practice, practice, practice! Hands-on integration of body, mind, and spirit, with plenty of room for exploration and discussion.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 5</p>
+        <p class="text-near-black/80 leading-relaxed">Mediumship and connecting to spirit: an evening of learning and Q&amp;A.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 6</p>
+        <p class="text-near-black/80 leading-relaxed">Remote healing evening. Explore how healing energy travels beyond the room. Learn to set a clear intention, hold a grounded and present state, and send healing to someone at a distance, with guided practice in the group.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 7</p>
+        <p class="text-near-black/80 leading-relaxed">Practice reading evening: readings in different pairings, with Q&amp;A.</p>
+      </li>
+      <li class="bg-white rounded-lg border border-cream p-5">
+        <p class="text-teal text-xs font-bold tracking-[0.2em] uppercase mb-2">Week 8</p>
+        <p class="text-near-black/80 leading-relaxed">Group reading evening with Krystene, followed by a closing community celebration and a look at what comes next!</p>
+      </li>
+    </ol>
+
+    <p class="text-sm text-near-black/80 leading-relaxed mt-8 text-center fade-in-up">
+      Attendance at all sessions is strongly encouraged, as a courtesy to your fellow students. If you miss a session, you can book a private one-on-one session with Krystene ($175 for 75 minutes) to cover the missed material.
+    </p>
+  </div>
+</section>
+
+<!-- Private Sessions -->
+<section class="py-16 md:py-24 bg-warm">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="poster-frame accent-periwinkle p-6 md:p-12 fade-in-up">
+      <p class="poster-eyebrow text-xs text-near-black/70 text-center mb-2">The Intuitive Workshop</p>
+      <h2 class="font-heading text-3xl md:text-4xl font-semibold accent-text text-center mb-2">Private Sessions</h2>
+      <p class="text-center text-near-black/80 mb-10">One-on-one sessions with Krystene, scheduled by appointment</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-0">
+        <div class="md:pr-10 space-y-4">
+          <ul class="space-y-2">
+            <li class="flex items-baseline gap-3"><span class="accent-text" aria-hidden="true">&#10035;</span><span><strong>Intake session:</strong> $75 (45 minutes)</span></li>
+            <li class="flex items-baseline gap-3"><span class="accent-text" aria-hidden="true">&#10035;</span><span><strong>Private sessions:</strong> $175 (75 minutes)</span></li>
+          </ul>
+          <p class="text-near-black/80 leading-relaxed">Every intuitive gift unfolds in its own unique way. These private sessions are a boutique experience, shaped entirely around you: your experiences, your questions, and the gifts that are asking to be developed.</p>
+          <p class="text-near-black/80 leading-relaxed">We begin with an intake session, a relaxed conversation about what you've experienced, any training you've had, and what you hope to explore. From there, Krystene creates a path designed just for you.</p>
+        </div>
+        <div class="md:pl-10 accent-rule space-y-4">
+          <p class="text-near-black/80 leading-relaxed">Whether you're curious about the four clairs, building your psychic tool kit, drawn to the healing arts and remote healing, or feeling called toward mediumship and connecting with loved ones who have passed, you'll work at your own pace, in a way that feels grounded, clear, and right for you.</p>
+          <p class="text-near-black/80 leading-relaxed">Perfect for beginners, experienced intuitives, and graduates of The Intuitive Workshop who want to keep strengthening their sixth-sense muscle. Private sessions are also a wonderful way to catch up on a missed workshop evening.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About + Location -->
+<section class="py-16 md:py-24 bg-cream-light">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-10">
+    <div class="fade-in-up">
+      <p class="text-gold text-sm tracking-[0.3em] uppercase mb-3">Your Teacher</p>
+      <h2 class="font-heading text-3xl font-semibold text-teal mb-4">Krystene Du Maurier</h2>
+      <p class="text-near-black/80 leading-relaxed mb-4">Krystene Du Maurier brings 25 years of teaching the metaphysical arts to people of all ages. She spent many years in the fine arts as a pianist, musical director, and performing artist before becoming an educator and facilitator of mysticism.</p>
+      <p class="text-near-black/80 leading-relaxed mb-6">She is the mother of two beloved daughters and an advocate for children freely expressing their innate emotional intelligence and divine nature.</p>
+      <a href="{% url 'main:about' %}" class="text-teal font-semibold hover:text-gold-dark transition-colors duration-300 underline underline-offset-4">More about Krystene</a>
+    </div>
+    <div class="fade-in-up" style="transition-delay: 0.1s;">
+      <p class="text-gold text-sm tracking-[0.3em] uppercase mb-3">Location</p>
+      <h2 class="font-heading text-3xl font-semibold text-teal mb-4">Spark &amp; Spell</h2>
+      <address class="not-italic text-near-black/80 leading-relaxed mb-6">
+        608 W Crockett St<br>
+        Seattle, WA
+      </address>
+      <a href="https://www.google.com/maps/search/?api=1&query=Spark+%26+Spell+608+W+Crockett+St+Seattle+WA" target="_blank" rel="noopener noreferrer" class="inline-block border-2 border-teal text-teal hover:bg-teal hover:text-white px-6 py-3 rounded-lg font-semibold tracking-wider uppercase text-sm transition-all duration-300">
+        Get Directions
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Registration -->
+<section id="register" class="py-16 md:py-24 bg-warm scroll-mt-20">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 fade-in-up">
+      <p class="text-gold text-sm tracking-[0.3em] uppercase mb-3">Reserve Your Spot</p>
+      <h2 class="font-heading text-3xl md:text-4xl font-semibold text-teal">Registration</h2>
+      <div class="section-divider"></div>
+      <p class="text-near-black/80">Please complete the form below to reserve your spot. You'll pay by Venmo on the next step.</p>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 md:p-10 shadow-sm border border-cream">
+      <div class="mb-8 p-4 rounded-lg bg-cream-light border border-gold/40 flex items-start gap-3">
+        <svg class="w-5 h-5 text-gold-dark flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <p class="text-near-black text-sm font-semibold">Must be 18 years or older to participate.</p>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="mb-6 p-4 rounded-lg bg-red-50 text-red-700 border border-red-200" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'store:workshop_list' %}#register" id="workshop-form" class="space-y-6" novalidate
+            data-private-ids="{% for w in workshops %}{% if w.is_private %}{{ w.pk }},{% endif %}{% endfor %}">
+        {% csrf_token %}
+
+        <div class="hp-field" aria-hidden="true">
+          <label for="{{ form.website.id_for_label }}">Leave this field empty</label>
+          {{ form.website }}
+        </div>
+
+        <div>
+          <label for="{{ form.workshop.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.workshop.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+          {{ form.workshop }}
+          {% if form.workshop.errors %}<p class="text-red-600 text-xs mt-1">{{ form.workshop.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div id="private-fields">
+          <label for="{{ form.private_session_type.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.private_session_type.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+          {{ form.private_session_type }}
+          <p class="text-xs text-gray-500 mt-1">New to private sessions? Start with an intake session.</p>
+          {% if form.private_session_type.errors %}<p class="text-red-600 text-xs mt-1">{{ form.private_session_type.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.first_name.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<p class="text-red-600 text-xs mt-1">{{ form.first_name.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.last_name.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<p class="text-red-600 text-xs mt-1">{{ form.last_name.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.email.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+            {{ form.email }}
+            {% if form.email.errors %}<p class="text-red-600 text-xs mt-1">{{ form.email.errors.0 }}</p>{% endif %}
+          </div>
+          <div>
+            <label for="{{ form.phone.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.phone.label }} <span class="text-red-600" aria-hidden="true">*</span></label>
+            {{ form.phone }}
+            {% if form.phone.errors %}<p class="text-red-600 text-xs mt-1">{{ form.phone.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <div>
+          <label for="{{ form.message.id_for_label }}" class="block text-sm font-medium text-near-black mb-1.5">{{ form.message.label }}</label>
+          {{ form.message }}
+          {% if form.message.errors %}<p class="text-red-600 text-xs mt-1">{{ form.message.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="flex items-start gap-3 cursor-pointer min-h-[44px]">
+              {{ form.is_18_or_older }}
+              <span class="text-sm text-near-black">{{ form.is_18_or_older.label }} <span class="text-red-600" aria-hidden="true">*</span></span>
+            </label>
+            {% if form.is_18_or_older.errors %}<p class="text-red-600 text-xs mt-1">{{ form.is_18_or_older.errors.0 }}</p>{% endif %}
+          </div>
+          <label class="flex items-start gap-3 cursor-pointer min-h-[44px]">
+            {{ form.subscribe_newsletter }}
+            <span class="text-sm text-near-black">{{ form.subscribe_newsletter.label }}</span>
+          </label>
+        </div>
+
+        <div class="p-4 bg-cream-light rounded-lg border border-cream">
+          <p class="text-sm font-semibold text-near-black mb-1">How payment works</p>
+          <p class="text-near-black/80 text-sm leading-relaxed">After you submit, you'll be taken to a page to pay by Venmo (<strong>@Krystene-DuMaurier</strong>). Your spot is confirmed once both your registration and payment have been received.</p>
+        </div>
+
+        <button type="submit" class="w-full bg-teal hover:bg-teal-dark text-white px-8 py-4 rounded-lg font-semibold tracking-wider uppercase text-sm text-center transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+          Submit Registration
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+<!-- Poster lightbox -->
+<dialog id="poster-dialog" class="poster-dialog" aria-label="Poster">
+  <button type="button" class="poster-dialog-close" data-poster-close aria-label="Close poster">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+  </button>
+  <img src="" alt="" class="poster-dialog-img">
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'store/js/workshops.js' %}"></script>
+{% endblock %}

@@ -1,9 +1,19 @@
+import logging
+
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Service, Review
-from .forms import ConsentForm, BookingRequestForm, ReviewSubmissionForm
-from main.email import send_form_email
+from .models import Service, Review, Workshop, WorkshopRegistration
+from .forms import (
+    ConsentForm,
+    BookingRequestForm,
+    ReviewSubmissionForm,
+    WorkshopRegistrationForm,
+)
+from main.email import send_customer_email, send_form_email
+from main.models import Subscriber
+
+logger = logging.getLogger(__name__)
 
 
 # Map service slugs to dedicated templates with literal copy
@@ -115,3 +125,59 @@ def submit_review(request):
     else:
         form = ReviewSubmissionForm()
     return render(request, "store/submit_review.html", {"form": form})
+
+def workshop_list(request):
+    if request.method == "POST":
+        form = WorkshopRegistrationForm(request.POST)
+        if form.is_valid():
+            registration = form.save()
+            if registration.subscribe_newsletter:
+                Subscriber.subscribe(registration.email, registration.full_name)
+            # The registration is already saved; a mail outage must not stop the
+            # visitor from reaching the Venmo payment step (or make them resubmit).
+            try:
+                send_form_email(
+                    subject=f"Workshop Registration: {registration.full_name} — {registration.offering_label}",
+                    template_name="store/emails/workshop_registration.html",
+                    context={"registration": registration},
+                    reply_to=registration.email,
+                )
+                send_customer_email(
+                    subject=f"You're registered: The Intuitive Workshop — {registration.workshop.title}",
+                    template_name="store/emails/workshop_confirmation.html",
+                    context={"registration": registration},
+                    to=registration.email,
+                )
+            except Exception:
+                logger.exception(
+                    "Workshop registration %s saved but email failed", registration.pk
+                )
+            return redirect(
+                "store:workshop_registered", token=registration.confirmation_token
+            )
+    else:
+        initial = {}
+        selected = Workshop.objects.filter(
+            slug=request.GET.get("workshop", ""), is_active=True
+        ).first()
+        if selected and selected.is_open:
+            initial["workshop"] = selected
+        form = WorkshopRegistrationForm(initial=initial)
+
+    context = {
+        "form": form,
+        "workshops": Workshop.objects.filter(is_active=True),
+    }
+    return render(request, "store/workshops/workshop_list.html", context)
+
+
+def workshop_registered(request, token):
+    registration = get_object_or_404(
+        WorkshopRegistration.objects.select_related("workshop"),
+        confirmation_token=token,
+    )
+    return render(
+        request,
+        "store/workshops/workshop_registered.html",
+        {"registration": registration},
+    )

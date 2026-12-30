@@ -1,0 +1,64 @@
+{% extends "emails/base_email.html" %}
+
+{% block subject %}You're registered — The Intuitive Workshop{% endblock %}
+
+{% block content %}
+  <h2 style="margin:0 0 16px;font-size:22px;font-weight:400;color:#1E3D3D;letter-spacing:1px;border-bottom:1px solid #e8e0d5;padding-bottom:16px;">
+    Thank you, {{ registration.first_name }}
+  </h2>
+
+  <p style="margin:0 0 24px;font-size:15px;line-height:1.7;color:#2d3748;">
+    Your registration for <strong>{{ registration.workshop.series_name }} — {{ registration.offering_label }}</strong> has been received.
+    {% if registration.amount_due %}To secure your spot, please complete your payment of <strong>${{ registration.amount_due|floatformat:0 }}</strong> via Venmo.{% endif %}
+  </p>
+
+  <table width="100%" cellpadding="0" cellspacing="0">
+    {% if not registration.workshop.is_private %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">When</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.workshop.schedule }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Dates</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.workshop.session_dates }}</span>
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Where</span>
+        <span style="font-size:15px;color:#2d3748;">Spark &amp; Spell, 608 W Crockett St, Seattle, WA</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Venmo</span>
+        <span style="font-size:15px;color:#2d3748;">@Krystene-DuMaurier</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Payment Note</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.venmo_note }}</span>
+      </td>
+    </tr>
+  </table>
+
+  <div style="margin-top:32px;text-align:center;">
+    <a href="{{ registration.venmo_url }}"
+       style="display:inline-block;background:#C4A265;color:#ffffff;text-decoration:none;padding:14px 36px;border-radius:4px;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;">
+      Pay{% if registration.amount_due %} ${{ registration.amount_due|floatformat:0 }}{% endif %} with Venmo
+    </a>
+  </div>
+
+  <p style="margin:28px 0 0;font-size:14px;line-height:1.7;color:#2d3748;">
+    Your registration is confirmed once both your form and payment have been received.
+    {% if registration.workshop.is_private %}Krystene will reach out to schedule your session.{% else %}Attendance at all sessions is strongly encouraged; if you miss one, a private catch-up session is available ($175 for 75 minutes).{% endif %}
+  </p>
+  <p style="margin:16px 0 0;font-size:14px;line-height:1.7;color:#2d3748;">
+    Questions? Simply reply to this email.
+  </p>
+{% endblock %}

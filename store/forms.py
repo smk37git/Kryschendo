@@ -1,5 +1,12 @@
 from django import forms
-from .models import ConsentSubmission, BookingRequest, Review, Service
+from .models import (
+    BookingRequest,
+    ConsentSubmission,
+    Review,
+    Service,
+    Workshop,
+    WorkshopRegistration,
+)
 
 INPUT_CSS = (
     "w-full px-4 py-3 rounded-md border border-gray-300 "
@@ -148,3 +155,110 @@ class ReviewSubmissionForm(forms.ModelForm):
             "rating": "Rating",
             "body": "Your Review",
         }
+
+
+class WorkshopRegistrationForm(forms.ModelForm):
+    # Honeypot: hidden from people, bots tend to fill it in.
+    website = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}),
+    )
+
+    class Meta:
+        model = WorkshopRegistration
+        fields = [
+            "workshop",
+            "private_session_type",
+            "first_name",
+            "last_name",
+            "email",
+            "phone",
+            "message",
+            "is_18_or_older",
+            "subscribe_newsletter",
+        ]
+        widgets = {
+            "workshop": forms.Select(attrs={"class": SELECT_CSS}),
+            "private_session_type": forms.Select(attrs={"class": SELECT_CSS}),
+            "first_name": forms.TextInput(
+                attrs={"class": INPUT_CSS, "autocomplete": "given-name"}
+            ),
+            "last_name": forms.TextInput(
+                attrs={"class": INPUT_CSS, "autocomplete": "family-name"}
+            ),
+            "email": forms.EmailInput(
+                attrs={"class": INPUT_CSS, "autocomplete": "email"}
+            ),
+            "phone": forms.TextInput(
+                attrs={"class": INPUT_CSS, "type": "tel", "autocomplete": "tel"}
+            ),
+            "message": forms.Textarea(attrs={"class": INPUT_CSS, "rows": 4}),
+            "is_18_or_older": forms.CheckboxInput(attrs={"class": CHECKBOX_CSS}),
+            "subscribe_newsletter": forms.CheckboxInput(attrs={"class": CHECKBOX_CSS}),
+        }
+        labels = {
+            "workshop": "Workshop or Session",
+            "private_session_type": "Private Session Type",
+            "first_name": "First Name",
+            "last_name": "Last Name",
+            "email": "Email Address",
+            "phone": "Phone Number",
+            "message": "Additional Questions or Preferred Appointment Availability",
+            "is_18_or_older": "I confirm I am 18 years of age or older.",
+            "subscribe_newsletter": "Yes, add me to Krystene's mailing list for future workshops and events.",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        open_ids = [w.pk for w in Workshop.objects.filter(is_active=True) if w.is_open]
+        self.fields["workshop"].queryset = Workshop.objects.filter(pk__in=open_ids)
+        self.fields["workshop"].empty_label = "Select an offering..."
+        self.fields["workshop"].label_from_instance = self.workshop_label
+
+    @staticmethod
+    def workshop_label(workshop: Workshop) -> str:
+        if workshop.is_private:
+            return f"{workshop.title} — by appointment"
+        if not (workshop.start_date and workshop.end_date and workshop.price):
+            return workshop.title
+        return (
+            f"{workshop.title} — {workshop.start_date:%B} {workshop.start_date.day}"
+            f" – {workshop.end_date:%B} {workshop.end_date.day} (${workshop.price:.0f})"
+        )
+        self.fields["private_session_type"].choices = [
+            ("", "Select a session type..."),
+            *WorkshopRegistration.PRIVATE_SESSION_CHOICES,
+        ]
+
+    def clean_website(self) -> str:
+        if self.cleaned_data.get("website"):
+            raise forms.ValidationError("Unable to submit this form.")
+        return ""
+
+    def clean_is_18_or_older(self) -> bool:
+        confirmed = self.cleaned_data.get("is_18_or_older")
+        if not confirmed:
+            raise forms.ValidationError(
+                "You must be 18 years or older to participate."
+            )
+        return confirmed
+
+    def clean(self) -> dict:
+        cleaned_data = super().clean()
+        workshop = cleaned_data.get("workshop")
+        if workshop is None:
+            return cleaned_data
+
+        if workshop.is_private:
+            if not cleaned_data.get("private_session_type"):
+                self.add_error(
+                    "private_session_type", "Please choose an intake or private session."
+                )
+        else:
+            cleaned_data["private_session_type"] = ""
+
+        if not workshop.is_open:
+            self.add_error(
+                "workshop", "Sorry, registration for this offering is closed or full."
+            )
+        return cleaned_data

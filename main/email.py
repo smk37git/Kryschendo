@@ -29,6 +29,27 @@ def send_form_email(
     email.send(fail_silently=False)
 
 
+def send_customer_email(
+    subject: str,
+    template_name: str,
+    context: dict,
+    to: str,
+) -> None:
+    """Send a styled HTML confirmation email to a site visitor."""
+    html_body = render_to_string(template_name, context)
+    text_body = strip_tags(html_body)
+
+    email = EmailMultiAlternatives(
+        subject=subject,
+        body=text_body,
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        to=[to],
+        reply_to=[settings.CONTACT_EMAIL],
+    )
+    email.attach_alternative(html_body, "text/html")
+    email.send(fail_silently=False)
+
+
 def send_newsletter(subject: str, body: str, subscribers) -> tuple[int, int, list[str]]:
     """
     Send a newsletter to a queryset/list of Subscriber instances.

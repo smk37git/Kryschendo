@@ -1,5 +1,16 @@
+import csv
+
 from django.contrib import admin
-from .models import ServiceCategory, Service, Review, ConsentSubmission, BookingRequest
+from django.http import HttpResponse
+from .models import (
+    BookingRequest,
+    ConsentSubmission,
+    Review,
+    Service,
+    ServiceCategory,
+    Workshop,
+    WorkshopRegistration,
+)
 
 
 @admin.register(ServiceCategory)
@@ -43,3 +54,51 @@ class BookingRequestAdmin(admin.ModelAdmin):
     search_fields = ["name", "email", "message"]
     readonly_fields = ["created_at"]
     date_hierarchy = "created_at"
+
+
+@admin.register(Workshop)
+class WorkshopAdmin(admin.ModelAdmin):
+    list_display = ["title", "kind", "start_date", "price", "seats", "registration_closes", "is_active", "order"]
+    list_editable = ["is_active", "order"]
+    list_filter = ["kind", "is_active"]
+    prepopulated_fields = {"slug": ("title",)}
+    search_fields = ["title", "series_name"]
+
+    @admin.display(description="Seats")
+    def seats(self, obj: Workshop) -> str:
+        if obj.capacity is None:
+            return str(obj.seats_taken)
+        return f"{obj.seats_taken} / {obj.capacity}"
+
+
+@admin.register(WorkshopRegistration)
+class WorkshopRegistrationAdmin(admin.ModelAdmin):
+    list_display = ["full_name", "email", "phone", "workshop", "private_session_type", "amount_due", "is_paid", "is_cancelled", "created_at"]
+    list_editable = ["is_paid", "is_cancelled"]
+    list_filter = ["workshop", "is_paid", "is_cancelled", "subscribe_newsletter"]
+    search_fields = ["first_name", "last_name", "email", "phone"]
+    readonly_fields = ["confirmation_token", "created_at"]
+    date_hierarchy = "created_at"
+    actions = ["export_csv"]
+
+    @admin.action(description="Export selected registrations to CSV")
+    def export_csv(self, request, queryset) -> HttpResponse:
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="workshop_registrations.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["First Name", "Last Name", "Email", "Phone", "Offering", "Amount Due", "Paid", "Cancelled", "Mailing List", "Message", "Registered"])
+        for r in queryset.select_related("workshop"):
+            writer.writerow([
+                r.first_name,
+                r.last_name,
+                r.email,
+                r.phone,
+                r.offering_label,
+                r.amount_due or "",
+                "Yes" if r.is_paid else "No",
+                "Yes" if r.is_cancelled else "No",
+                "Yes" if r.subscribe_newsletter else "No",
+                r.message,
+                f"{r.created_at:%Y-%m-%d %H:%M}",
+            ])
+        return response

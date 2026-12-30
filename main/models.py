@@ -29,3 +29,15 @@ class Subscriber(models.Model):
 
     def __str__(self) -> str:
         return f"{self.email} ({'active' if self.is_active else 'unsubscribed'})"
+
+    @classmethod
+    def subscribe(cls, email: str, name: str = "") -> "Subscriber":
+        """Create a subscriber, or reactivate an existing one with this email."""
+        subscriber, created = cls.objects.get_or_create(
+            email=email,
+            defaults={"name": name},
+        )
+        if not created and not subscriber.is_active:
+            subscriber.is_active = True
+            subscriber.save()
+        return subscriber

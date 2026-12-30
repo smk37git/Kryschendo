@@ -1,0 +1,88 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block title %}Registration Received — Kryschendo{% endblock %}
+{% block meta_description %}Complete your Intuitive Workshop registration with Venmo.{% endblock %}
+
+{% block extra_head %}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{% static 'store/css/workshops.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="pt-32 pb-16 md:pt-40 md:pb-20 bg-gradient-to-b from-teal to-teal-dark">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+    <div class="fade-in-up">
+      <svg class="w-16 h-16 text-gold mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <h1 class="font-heading text-4xl md:text-5xl font-semibold text-white mb-6">Thank You, {{ registration.first_name }}</h1>
+      <p class="text-cream/80 text-lg max-w-2xl mx-auto">Your registration form has been received. Complete your payment below to secure your spot.</p>
+    </div>
+  </div>
+</section>
+
+<section class="py-16 md:py-24 bg-warm">
+  <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+    <div class="poster-frame accent-{{ registration.workshop.accent }} overflow-hidden fade-in-up">
+      <div class="accent-bar"></div>
+      <div class="p-6 md:p-10">
+        <p class="poster-eyebrow text-xs text-near-black/70 mb-2">{{ registration.workshop.series_name }}</p>
+        <h2 class="font-heading text-3xl font-semibold accent-text mb-6">{{ registration.workshop.title }}</h2>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+          <div>
+            <dt class="text-xs tracking-widest uppercase text-gray-500">Participant</dt>
+            <dd class="text-near-black font-semibold">{{ registration.full_name }}</dd>
+          </div>
+          {% if registration.workshop.is_private %}
+          <div>
+            <dt class="text-xs tracking-widest uppercase text-gray-500">Session</dt>
+            <dd class="text-near-black font-semibold">{{ registration.get_private_session_type_display }}</dd>
+          </div>
+          {% else %}
+          <div>
+            <dt class="text-xs tracking-widest uppercase text-gray-500">Dates</dt>
+            <dd class="text-near-black font-semibold">{{ registration.workshop.start_date|date:"F j" }} – {{ registration.workshop.end_date|date:"F j, Y" }}<br>{{ registration.workshop.schedule }}</dd>
+          </div>
+          {% endif %}
+          <div>
+            <dt class="text-xs tracking-widest uppercase text-gray-500">Location</dt>
+            <dd class="text-near-black font-semibold">Spark &amp; Spell<br>608 W Crockett St, Seattle, WA</dd>
+          </div>
+          {% if registration.amount_due %}
+          <div>
+            <dt class="text-xs tracking-widest uppercase text-gray-500">Amount Due</dt>
+            <dd class="font-heading text-3xl font-semibold text-teal">${{ registration.amount_due|floatformat:0 }}</dd>
+          </div>
+          {% endif %}
+        </dl>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 md:p-10 shadow-sm border border-cream text-center fade-in-up">
+      <h2 class="font-heading text-2xl md:text-3xl font-semibold text-teal mb-3">Complete Your Payment</h2>
+      <p class="text-near-black/80 leading-relaxed mb-6">
+        Pay with Venmo to <strong>@Krystene-DuMaurier</strong>. Please include the participant's name and workshop in your payment note:
+      </p>
+      <p class="inline-block bg-cream-light border border-cream rounded-lg px-4 py-3 text-near-black font-semibold mb-8 break-words">{{ registration.venmo_note }}</p>
+      <div>
+        <a href="{{ registration.venmo_url }}" target="_blank" rel="noopener noreferrer" class="inline-block w-full sm:w-auto bg-gold hover:bg-gold-dark text-white px-10 py-4 rounded-lg font-semibold tracking-wider uppercase text-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5">
+          Pay{% if registration.amount_due %} ${{ registration.amount_due|floatformat:0 }}{% endif %} with Venmo
+        </a>
+      </div>
+      <p class="text-sm text-gray-500 mt-6 leading-relaxed">
+        Your registration is confirmed once both your form and payment have been received. A copy of these details has been sent to <strong class="text-near-black">{{ registration.email }}</strong>.
+      </p>
+      {% if registration.workshop.is_private %}
+      <p class="text-sm text-gray-500 mt-3">Krystene will reach out to schedule your session.</p>
+      {% endif %}
+    </div>
+
+    <div class="text-center fade-in-up">
+      <a href="{% url 'store:workshop_list' %}" class="text-teal font-semibold hover:text-gold-dark transition-colors duration-300 underline underline-offset-4">Back to The Intuitive Workshop</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

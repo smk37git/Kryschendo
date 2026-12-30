@@ -1,0 +1,146 @@
+/* Intuitive Workshop page — accents echo the Spark & Spell posters */
+.accent-violet {
+  --accent: #8E3FB0;
+  --accent-soft: #F3EAF8;
+  --accent-line: #C9A4DD;
+}
+
+.accent-sage {
+  --accent: #2F5E4E;
+  --accent-soft: #EAF2EE;
+  --accent-line: #9FBDB2;
+}
+
+.accent-periwinkle {
+  --accent: #4F5BB0;
+  --accent-soft: #EEF1FD;
+  --accent-line: #9AA8EE;
+}
+
+/* Thin gold frame, like the poster border */
+.poster-frame {
+  background: #fff;
+  border: 1px solid #A98552;
+  box-shadow: 0 1px 2px rgba(44, 44, 44, 0.04);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.poster-frame:hover {
+  border-color: #C4A265;
+  box-shadow: 0 10px 30px -12px rgba(44, 44, 44, 0.18);
+}
+
+.poster-eyebrow {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.accent-bar {
+  height: 3px;
+  background: linear-gradient(to right, var(--accent-line), var(--accent), var(--accent-line));
+}
+
+/* Vertical divider between the two columns, as on the Private Sessions poster */
+@media (min-width: 768px) {
+  .accent-rule {
+    border-left: 2px solid var(--accent-line);
+  }
+}
+
+.topic-tag {
+  display: inline-block;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+}
+
+.poster-thumb {
+  display: block;
+  border: 1px solid #E8D5B7;
+  transition: transform 0.3s ease;
+}
+
+.poster-thumb:hover {
+  transform: scale(1.02);
+}
+
+.poster-zoom {
+  cursor: zoom-in;
+}
+
+/* Full-size poster lightbox */
+.poster-dialog {
+  max-width: min(92vw, 900px);
+  max-height: 94vh;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.poster-dialog::backdrop {
+  background: rgba(30, 61, 61, 0.85);
+}
+
+.poster-dialog-img {
+  display: block;
+  max-width: 100%;
+  max-height: 94vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 0.25rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.poster-dialog-close {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #fff;
+  color: #2D5A5A;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.3s ease;
+}
+
+.poster-dialog-close:hover,
+.poster-dialog-close:focus-visible {
+  background: #E8D5B7;
+}
+
+/* Honeypot — keep off-screen rather than display:none */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-frame,
+  .poster-thumb {
+    transition: none;
+  }
+
+  .poster-thumb:hover {
+    transform: none;
+  }
+}

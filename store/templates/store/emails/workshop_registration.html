@@ -1,0 +1,90 @@
+{% extends "emails/base_email.html" %}
+
+{% block subject %}New Workshop Registration — {{ registration.full_name }}{% endblock %}
+
+{% block content %}
+  <h2 style="margin:0 0 24px;font-size:22px;font-weight:400;color:#1E3D3D;letter-spacing:1px;border-bottom:1px solid #e8e0d5;padding-bottom:16px;">
+    New Workshop Registration
+  </h2>
+
+  <table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Offering</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.offering_label }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Name</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.full_name }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Email</span>
+        <a href="mailto:{{ registration.email }}" style="font-size:15px;color:#1E3D3D;text-decoration:none;">{{ registration.email }}</a>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Phone</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.phone }}</span>
+      </td>
+    </tr>
+    {% if registration.amount_due %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Amount Due</span>
+        <span style="font-size:15px;color:#2d3748;">${{ registration.amount_due|floatformat:0 }} (Venmo — pending)</span>
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">18 or Older</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.is_18_or_older|yesno:"Confirmed,No" }}</span>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Mailing List</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.subscribe_newsletter|yesno:"Subscribed,No" }}</span>
+      </td>
+    </tr>
+    {% if registration.workshop.capacity %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Seats Taken</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.workshop.seats_taken }} of {{ registration.workshop.capacity }}</span>
+      </td>
+    </tr>
+    {% endif %}
+    <tr>
+      <td style="padding:10px 0;border-bottom:1px solid #f0ebe3;">
+        <span style="display:inline-block;width:140px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Submitted</span>
+        <span style="font-size:15px;color:#2d3748;">{{ registration.created_at|date:"F j, Y \a\t g:i A" }}</span>
+      </td>
+    </tr>
+  </table>
+
+  {% if registration.message %}
+  <div style="margin-top:28px;">
+    <p style="margin:0 0 10px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#C4A265;font-weight:bold;">Questions / Availability</p>
+    <div style="background:#f9f7f4;border-left:3px solid #C4A265;padding:18px 20px;border-radius:0 4px 4px 0;">
+      <p style="margin:0;font-size:15px;line-height:1.7;color:#2d3748;white-space:pre-wrap;">{{ registration.message }}</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#6B7280;">
+    Look for a Venmo payment with the note &ldquo;{{ registration.venmo_note }}&rdquo;, then tick <strong>Paid</strong> on this registration in the admin.
+  </p>
+
+  <div style="margin-top:32px;text-align:center;">
+    <a href="mailto:{{ registration.email }}"
+       style="display:inline-block;background:#1E3D3D;color:#E8D5B7;text-decoration:none;padding:12px 32px;border-radius:4px;font-size:13px;letter-spacing:2px;text-transform:uppercase;">
+      Reply to {{ registration.first_name }}
+    </a>
+  </div>
+{% endblock %}
